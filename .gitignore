@@ -1,0 +1,26 @@
+# dot folders
+.cache/
+.idea/
+.vs/
+.vscode/
+.xmake/
+
+# build & output folders
+build/
+out/
+final/
+vs*/
+
+# archives, binaries & logs
+*.7z
+*.zip
+*.dll
+*.pdb
+*.lib
+*.exp
+*.log
+
+# IDE & temp files
+*.user
+*.suo
+compile_commands.json

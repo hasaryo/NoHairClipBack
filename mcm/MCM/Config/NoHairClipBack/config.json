@@ -1,0 +1,95 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Exit-9B/MCM-Helper/main/docs/config.schema.json",
+  "modName": "NoHairClipBack",
+  "displayName": "No Hair Clipping Backpacks (FSMP)",
+  "minMcmVersion": 1,
+  "content": [
+    {
+      "text": "General",
+      "type": "header"
+    },
+    {
+      "id": "bEnabled:General",
+      "text": "Enable Mod",
+      "type": "toggle",
+      "help": "Toggle runtime backpack hair collision on or off immediately.",
+      "valueOptions": {
+        "sourceType": "ModSettingBool"
+      }
+    },
+    {
+      "id": "bDebugLogging:General",
+      "text": "Debug Logging",
+      "type": "toggle",
+      "help": "Enable verbose diagnostic logging in NoHairClipBack.log.",
+      "valueOptions": {
+        "sourceType": "ModSettingBool"
+      }
+    },
+    {
+      "text": "Backpack Hair Behavior",
+      "type": "header"
+    },
+    {
+      "id": "bDrapeOverBackpack:Solver",
+      "text": "Drape Over Backpack",
+      "type": "toggle",
+      "help": "OFF (default): Tuck back hair cleanly behind the backpack. ON: Drape hair over the outer rear surface of the backpack.",
+      "valueOptions": {
+        "sourceType": "ModSettingBool"
+      }
+    },
+    {
+      "id": "fCollisionMargin:Solver",
+      "text": "Clearance Margin",
+      "type": "slider",
+      "help": "Extra clearance outside the backpack envelope surface in Skyrim units.",
+      "valueOptions": {
+        "min": 0.0,
+        "max": 4.0,
+        "step": 0.1,
+        "formatString": "{2}",
+        "sourceType": "ModSettingFloat"
+      }
+    },
+    {
+      "id": "fSideContainment:Solver",
+      "text": "Side Leak Containment",
+      "type": "slider",
+      "help": "Gently tucks edge back-hair strands inward behind the backpack silhouette to prevent side leaks.",
+      "valueOptions": {
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "formatString": "{2}",
+        "sourceType": "ModSettingFloat"
+      }
+    },
+    {
+      "id": "fReleaseSmoothMs:Solver",
+      "text": "Smoothing (ms)",
+      "type": "slider",
+      "help": "Smooth release time constant in milliseconds.",
+      "valueOptions": {
+        "min": 10,
+        "max": 200,
+        "step": 10,
+        "formatString": "{0} ms",
+        "sourceType": "ModSettingFloat"
+      }
+    },
+    {
+      "text": "Gear Detection",
+      "type": "header"
+    },
+    {
+      "id": "bIncludeCloakSlots:Extraction",
+      "text": "Include Cloaks & Capes (Slots 46/48/60)",
+      "type": "toggle",
+      "help": "Also extract cloaks, capes, and back gear in slots 46, 48, and 60 in addition to backpacks (slot 47).",
+      "valueOptions": {
+        "sourceType": "ModSettingBool"
+      }
+    }
+  ]
+}
