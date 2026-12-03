@@ -26,6 +26,7 @@ namespace NoHairClipBack::Settings
 		std::atomic<bool>         g_enabled{ true };
 		std::atomic<bool>         g_enableNPCs{ false };
 		std::atomic<bool>         g_followersOnly{ false };
+		std::atomic<bool>         g_enableSMFMenu{ true };
 		std::atomic<float>        g_maxNPCDistance{ 2048.0f };
 		std::atomic<bool>         g_debugLogging{ true };
 
@@ -181,6 +182,8 @@ namespace NoHairClipBack::Settings
 					g_enableNPCs.store(ParseBool(val, false), std::memory_order_relaxed);
 				} else if (EqualsIgnoreCase(key, "bFollowersOnly")) {
 					g_followersOnly.store(ParseBool(val, false), std::memory_order_relaxed);
+				} else if (EqualsIgnoreCase(key, "bEnableSMFMenu")) {
+					g_enableSMFMenu.store(ParseBool(val, true), std::memory_order_relaxed);
 				} else if (EqualsIgnoreCase(key, "fMaxNPCDistance")) {
 					g_maxNPCDistance.store(ParseFloat(val, 2048.0f, 256.0f, 16384.0f), std::memory_order_relaxed);
 				} else if (EqualsIgnoreCase(key, "bDebugLogging")) {
@@ -423,8 +426,12 @@ namespace NoHairClipBack::Settings
 	bool IsFollowersOnly() noexcept { return g_followersOnly.load(std::memory_order_relaxed); }
 	void SetFollowersOnly(bool a_followersOnly) noexcept { g_followersOnly.store(a_followersOnly, std::memory_order_relaxed); }
 
+	bool IsEnableSMFMenu() noexcept { return g_enableSMFMenu.load(std::memory_order_relaxed); }
+	void SetEnableSMFMenu(bool a_enabled) noexcept { g_enableSMFMenu.store(a_enabled, std::memory_order_relaxed); }
+
 	float GetMaxNPCDistance() noexcept { return g_maxNPCDistance.load(std::memory_order_relaxed); }
 	bool  IsDebugLogging() noexcept { return g_debugLogging.load(std::memory_order_relaxed); }
+	void  SetDebugLogging(bool a_enabled) noexcept { g_debugLogging.store(a_enabled, std::memory_order_relaxed); }
 
 	float GetPruneMinX() noexcept { return g_pruneMinX.load(std::memory_order_relaxed); }
 	float GetPruneMaxX() noexcept { return g_pruneMaxX.load(std::memory_order_relaxed); }
@@ -433,15 +440,23 @@ namespace NoHairClipBack::Settings
 	float GetPruneMinZ() noexcept { return g_pruneMinZ.load(std::memory_order_relaxed); }
 	float GetPruneMaxZ() noexcept { return g_pruneMaxZ.load(std::memory_order_relaxed); }
 	float GetBackpackMaxY() noexcept { return g_backpackMaxY.load(std::memory_order_relaxed); }
+	void  SetBackpackMaxY(float a_value) noexcept { g_backpackMaxY.store(std::clamp(a_value, -15.0f, 5.0f), std::memory_order_relaxed); }
 	bool  IsIncludeAmuletSlot() noexcept { return g_includeAmuletSlot.load(std::memory_order_relaxed); }
 	bool  IsIncludeCloakSlots() noexcept { return g_includeCloakSlots.load(std::memory_order_relaxed); }
+	void  SetIncludeCloakSlots(bool a_enabled) noexcept { g_includeCloakSlots.store(a_enabled, std::memory_order_relaxed); }
 
 	bool         IsDrapeOverBackpack() noexcept { return g_drapeOverBackpack.load(std::memory_order_relaxed); }
+	void         SetDrapeOverBackpack(bool a_enabled) noexcept { g_drapeOverBackpack.store(a_enabled, std::memory_order_relaxed); }
 	float        GetCollisionMargin() noexcept { return g_collisionMargin.load(std::memory_order_relaxed); }
+	void         SetCollisionMargin(float a_value) noexcept { g_collisionMargin.store(std::clamp(a_value, 0.0f, 5.0f), std::memory_order_relaxed); }
 	float        GetSideContainment() noexcept { return g_sideContainment.load(std::memory_order_relaxed); }
+	void         SetSideContainment(float a_value) noexcept { g_sideContainment.store(std::clamp(a_value, 0.0f, 1.0f), std::memory_order_relaxed); }
 	float        GetRadiusScale() noexcept { return g_radiusScale.load(std::memory_order_relaxed); }
+	void         SetRadiusScale(float a_value) noexcept { g_radiusScale.store(std::clamp(a_value, 0.0f, 3.0f), std::memory_order_relaxed); }
 	float        GetReleaseSmoothMs() noexcept { return g_releaseSmoothMs.load(std::memory_order_relaxed); }
+	void         SetReleaseSmoothMs(float a_value) noexcept { g_releaseSmoothMs.store(std::clamp(a_value, 0.0f, 500.0f), std::memory_order_relaxed); }
 	float        GetMaxPushDistance() noexcept { return g_maxPushDistance.load(std::memory_order_relaxed); }
+	void         SetMaxPushDistance(float a_value) noexcept { g_maxPushDistance.store(std::clamp(a_value, 1.0f, 30.0f), std::memory_order_relaxed); }
 	std::int32_t GetTargetHullTrisPerBone() noexcept { return g_targetHullTrisPerBone.load(std::memory_order_relaxed); }
 	float        GetContactFrictionStrength() noexcept { return g_contactFrictionStrength.load(std::memory_order_relaxed); }
 	float        GetContactFrictionRadius() noexcept { return g_contactFrictionRadius.load(std::memory_order_relaxed); }
@@ -451,4 +466,65 @@ namespace NoHairClipBack::Settings
 	bool         IsDebugCheckATestOffset() noexcept { return g_debugCheckATestOffset.load(std::memory_order_relaxed); }
 	float        GetDebugCheckATestOffsetZ() noexcept { return g_debugCheckATestOffsetZ.load(std::memory_order_relaxed); }
 	std::int32_t GetProbeFrameCount() noexcept { return g_probeFrameCount.load(std::memory_order_relaxed); }
+
+	void ResetToDefaults() noexcept
+	{
+		g_enabled.store(true, std::memory_order_relaxed);
+		g_debugLogging.store(true, std::memory_order_relaxed);
+		g_backpackMaxY.store(-2.5f, std::memory_order_relaxed);
+		g_includeAmuletSlot.store(false, std::memory_order_relaxed);
+		g_includeCloakSlots.store(false, std::memory_order_relaxed);
+		g_drapeOverBackpack.store(false, std::memory_order_relaxed);
+		g_collisionMargin.store(1.00f, std::memory_order_relaxed);
+		g_sideContainment.store(0.65f, std::memory_order_relaxed);
+		g_radiusScale.store(1.0f, std::memory_order_relaxed);
+		g_releaseSmoothMs.store(80.0f, std::memory_order_relaxed);
+		g_maxPushDistance.store(16.0f, std::memory_order_relaxed);
+	}
+
+	bool Save()
+	{
+		std::ofstream out(kIniPath, std::ios::binary | std::ios::trunc);
+		if (!out.is_open()) {
+			logs::error("[Settings] Failed to open '{}' for saving settings", kIniPath);
+			return false;
+		}
+
+		out << "[General]\n";
+		out << "bEnabled = " << (IsEnabled() ? "true" : "false") << "\n";
+		out << "bEnableNPCs = " << (IsEnableNPCs() ? "true" : "false") << "\n";
+		out << "bFollowersOnly = " << (IsFollowersOnly() ? "true" : "false") << "\n";
+		out << "bEnableSMFMenu = " << (IsEnableSMFMenu() ? "true" : "false") << "\n";
+		out << "fMaxNPCDistance = " << std::format("{:.1f}", GetMaxNPCDistance()) << "\n";
+		out << "bDebugLogging = " << (IsDebugLogging() ? "true" : "false") << "\n\n";
+
+		out << "[Extraction]\n";
+		out << "fPruneMinX = " << std::format("{:.1f}", GetPruneMinX()) << "\n";
+		out << "fPruneMaxX = " << std::format("{:.1f}", GetPruneMaxX()) << "\n";
+		out << "fPruneMinY = " << std::format("{:.1f}", GetPruneMinY()) << "\n";
+		out << "fPruneMaxY = " << std::format("{:.1f}", GetPruneMaxY()) << "\n";
+		out << "fPruneMinZ = " << std::format("{:.1f}", GetPruneMinZ()) << "\n";
+		out << "fPruneMaxZ = " << std::format("{:.1f}", GetPruneMaxZ()) << "\n";
+		out << "fBackpackMaxY = " << std::format("{:.1f}", GetBackpackMaxY()) << "\n";
+		out << "bIncludeAmuletSlot = " << (IsIncludeAmuletSlot() ? "true" : "false") << "\n";
+		out << "bIncludeCloakSlots = " << (IsIncludeCloakSlots() ? "true" : "false") << "\n\n";
+
+		out << "[Solver]\n";
+		out << "bDrapeOverBackpack = " << (IsDrapeOverBackpack() ? "true" : "false") << "\n";
+		out << "fCollisionMargin = " << std::format("{:.2f}", GetCollisionMargin()) << "\n";
+		out << "fSideContainment = " << std::format("{:.2f}", GetSideContainment()) << "\n";
+		out << "fRadiusScale = " << std::format("{:.2f}", GetRadiusScale()) << "\n";
+		out << "fReleaseSmoothMs = " << std::format("{:.1f}", GetReleaseSmoothMs()) << "\n";
+		out << "fMaxPushDistance = " << std::format("{:.1f}", GetMaxPushDistance()) << "\n";
+		out << "iTargetHullTrisPerBone = " << GetTargetHullTrisPerBone() << "\n\n";
+
+		out << "[Debug]\n";
+		out << "bDebugCheckATestOffset = " << (IsDebugCheckATestOffset() ? "true" : "false") << "\n";
+		out << "fDebugCheckATestOffsetZ = " << std::format("{:.1f}", GetDebugCheckATestOffsetZ()) << "\n";
+		out << "iProbeFrameCount = " << GetProbeFrameCount() << "\n";
+		out.flush();
+
+		logs::info("[Settings] Saved settings to '{}'", kIniPath);
+		return true;
+	}
 }

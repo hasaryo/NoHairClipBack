@@ -32,11 +32,13 @@ $LicenseTxt  = Join-Path $RootDir "LICENSE.txt"
 $ExceptPath  = Join-Path $RootDir "EXCEPTIONS.md"
 $ReadmeTxt   = Join-Path $RootDir "README.txt"
 $ReadmeMd    = Join-Path $RootDir "README.md"
+$FomodInfo   = Join-Path $RootDir "fomod\info.xml"
+$FomodConfig = Join-Path $RootDir "fomod\ModuleConfig.xml"
 $McmConfig   = Join-Path $RootDir "mcm\MCM\Config\NoHairClipBack\config.json"
 $McmSettings = Join-Path $RootDir "mcm\MCM\Config\NoHairClipBack\settings.ini"
 $McmEsp      = Join-Path $RootDir "mcm\NoHairClipBack.esp"
 
-foreach ($req in @($SeDllPath, $AeDllPath, $IniPath, $LicensePath, $LicenseTxt, $ExceptPath, $ReadmeTxt, $ReadmeMd, $McmConfig, $McmSettings, $McmEsp)) {
+foreach ($req in @($SeDllPath, $AeDllPath, $IniPath, $LicensePath, $LicenseTxt, $ExceptPath, $ReadmeTxt, $ReadmeMd, $FomodInfo, $FomodConfig, $McmConfig, $McmSettings, $McmEsp)) {
     if (-not (Test-Path $req)) {
         throw "Required file missing: $req"
     }
@@ -47,6 +49,17 @@ if (-not (Test-Path $FinalDir)) {
     New-Item -ItemType Directory -Path $FinalDir | Out-Null
 }
 
+function Write-IniWithSMF {
+    param(
+        [string]$BaseContent,
+        [string]$DestPath,
+        [string]$EnableSMFMenu
+    )
+    $updated = $BaseContent -replace '(?m)^bEnableSMFMenu\s*=.*$', "bEnableSMFMenu = $EnableSMFMenu"
+    Set-Content -Path $DestPath -Value $updated -Encoding UTF8 -NoNewline
+}
+
+$baseIniContent = Get-Content -Raw $IniPath
 $ModName = "No Hair Clipping Backpacks (FSMP)"
 
 $Targets = @(
@@ -66,24 +79,43 @@ foreach ($t in $Targets) {
     if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
     if (Test-Path $archivePath) { Remove-Item -Force $archivePath }
 
-    New-Item -ItemType Directory -Path (Join-Path $stageDir "SKSE\Plugins") | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $stageDir "MCM\Config\NoHairClipBack") | Out-Null
+    $dirs = @(
+        "fomod",
+        "00 Core\SKSE\Plugins",
+        "01 Menu - None\SKSE\Plugins",
+        "02 Menu - SMF\SKSE\Plugins",
+        "03 Menu - MCM\SKSE\Plugins",
+        "03 Menu - MCM\MCM\Config\NoHairClipBack"
+    )
+    foreach ($d in $dirs) {
+        New-Item -ItemType Directory -Path (Join-Path $stageDir $d) | Out-Null
+    }
 
-    Copy-Item -Force $dll         (Join-Path $stageDir "SKSE\Plugins\NoHairClipBack.dll")
-    Copy-Item -Force $IniPath     (Join-Path $stageDir "SKSE\Plugins\NoHairClipBack.ini")
-    Copy-Item -Force $McmConfig   (Join-Path $stageDir "MCM\Config\NoHairClipBack\config.json")
-    Copy-Item -Force $McmSettings (Join-Path $stageDir "MCM\Config\NoHairClipBack\settings.ini")
-    Copy-Item -Force $McmEsp      (Join-Path $stageDir "NoHairClipBack.esp")
+    $infoXml = (Get-Content -Raw $FomodInfo) -replace '<Name>No Hair Clipping Backpacks \(FSMP\)</Name>', "<Name>No Hair Clipping Backpacks (FSMP) ($label)</Name>"
+    Set-Content -Path (Join-Path $stageDir "fomod\info.xml") -Value $infoXml -Encoding UTF8 -NoNewline
+    Copy-Item -Force $FomodConfig (Join-Path $stageDir "fomod\ModuleConfig.xml")
     Copy-Item -Force $LicensePath (Join-Path $stageDir "LICENSE")
     Copy-Item -Force $LicenseTxt  (Join-Path $stageDir "LICENSE.txt")
     Copy-Item -Force $ExceptPath  (Join-Path $stageDir "EXCEPTIONS.md")
     Copy-Item -Force $ReadmeTxt   (Join-Path $stageDir "README.txt")
     Copy-Item -Force $ReadmeMd    (Join-Path $stageDir "README.md")
 
+    Copy-Item -Force $dll (Join-Path $stageDir "00 Core\SKSE\Plugins\NoHairClipBack.dll")
+
+    Write-IniWithSMF -BaseContent $baseIniContent -DestPath (Join-Path $stageDir "01 Menu - None\SKSE\Plugins\NoHairClipBack.ini") -EnableSMFMenu "false"
+    Write-IniWithSMF -BaseContent $baseIniContent -DestPath (Join-Path $stageDir "02 Menu - SMF\SKSE\Plugins\NoHairClipBack.ini")  -EnableSMFMenu "true"
+    Write-IniWithSMF -BaseContent $baseIniContent -DestPath (Join-Path $stageDir "03 Menu - MCM\SKSE\Plugins\NoHairClipBack.ini")  -EnableSMFMenu "false"
+
+    Copy-Item -Force $McmEsp      (Join-Path $stageDir "03 Menu - MCM\NoHairClipBack.esp")
+    Copy-Item -Force $McmConfig   (Join-Path $stageDir "03 Menu - MCM\MCM\Config\NoHairClipBack\config.json")
+    Copy-Item -Force $McmSettings (Join-Path $stageDir "03 Menu - MCM\MCM\Config\NoHairClipBack\settings.ini")
+
     $packItems = @(
-        "SKSE",
-        "MCM",
-        "NoHairClipBack.esp",
+        "fomod",
+        "00 Core",
+        "01 Menu - None",
+        "02 Menu - SMF",
+        "03 Menu - MCM",
         "LICENSE",
         "LICENSE.txt",
         "EXCEPTIONS.md",
@@ -112,6 +144,7 @@ if (Test-Path $SourceArchive) { Remove-Item -Force $SourceArchive }
 New-Item -ItemType Directory -Path $StageSrc | Out-Null
 Copy-Item -Recurse -Force (Join-Path $RootDir "src")     (Join-Path $StageSrc "src")
 Copy-Item -Recurse -Force (Join-Path $RootDir "config")  (Join-Path $StageSrc "config")
+Copy-Item -Recurse -Force (Join-Path $RootDir "fomod")   (Join-Path $StageSrc "fomod")
 Copy-Item -Recurse -Force (Join-Path $RootDir "mcm")     (Join-Path $StageSrc "mcm")
 Copy-Item -Recurse -Force (Join-Path $RootDir "scripts") (Join-Path $StageSrc "scripts")
 Copy-Item -Force $XmakeLua    (Join-Path $StageSrc "xmake.lua")
@@ -124,7 +157,7 @@ Copy-Item -Force (Join-Path $RootDir "GEMINI.md") (Join-Path $StageSrc "GEMINI.m
 
 Push-Location $StageSrc
 try {
-    & $SevenZip a -tzip -mx=9 $SourceArchive "src" "config" "mcm" "scripts" "xmake.lua" "LICENSE" "LICENSE.txt" "EXCEPTIONS.md" "README.txt" "README.md" "GEMINI.md" | Out-Host
+    & $SevenZip a -tzip -mx=9 $SourceArchive "src" "config" "fomod" "mcm" "scripts" "xmake.lua" "LICENSE" "LICENSE.txt" "EXCEPTIONS.md" "README.txt" "README.md" "GEMINI.md" | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "7z failed creating $SourceArchive" }
 } finally {
     Pop-Location

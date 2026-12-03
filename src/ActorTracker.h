@@ -21,6 +21,8 @@ namespace NoHairClipBack
 		static void          Register();
 		static void          OnPostLoadGame();
 		static void          OnNewGame();
+		static void          SetModEnabled(bool a_enabled);
+		static void          RefreshPlayerState(const char* a_reason = "Manual");
 
 		static void OnPlayerUpdateTick(RE::PlayerCharacter* a_player);
 		static void OnPlayerItemEquippedSync(RE::PlayerCharacter* a_player);

@@ -524,6 +524,29 @@ namespace NoHairClipBack
 		SchedulePlayerRefresh("kNewGame");
 	}
 
+	void ActorTracker::SetModEnabled(bool a_enabled)
+	{
+		const bool prev = Settings::IsEnabled();
+		Settings::SetEnabled(a_enabled);
+		if (prev == a_enabled) {
+			return;
+		}
+		if (!a_enabled) {
+			logs::info("[Settings] Mod disabled via menu (clearing cached solver state)");
+			ClearAllActors();
+		} else {
+			logs::info("[Settings] Mod enabled via menu (rebuilding player state)");
+			SchedulePlayerRefresh("Menu:Enabled");
+		}
+	}
+
+	void ActorTracker::RefreshPlayerState(const char* a_reason)
+	{
+		if (Settings::IsEnabled()) {
+			SchedulePlayerRefresh(a_reason ? a_reason : "Menu:Refresh");
+		}
+	}
+
 	void ActorTracker::OnPlayerUpdateTick(RE::PlayerCharacter* a_player)
 	{
 		if (!a_player) {

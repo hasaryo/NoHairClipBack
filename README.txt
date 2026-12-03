@@ -32,7 +32,9 @@ clipping through equipped backpacks and back-gear.
 - Asymmetric exponential smoothing (20 ms engage / configurable release) with
   side-leak containment.
 - OBody NG & RaceMenu morph aware (hashed vertex rebuild detection).
-- Optional ESL-flagged SkyUI / MCM Helper menu (NoHairClipBack.esp).
+- Optional In-Game Menu (choose only one in the FOMOD installer):
+  either a zero-ESP SKSE Menu Framework ImGui menu OR an ESL-flagged
+  SkyUI / MCM Helper menu (NoHairClipBack.esp), or None (INI only).
 
 ## Requirements
 - SKSE64 (https://skse.silverlock.org/)
@@ -40,8 +42,9 @@ clipping through equipped backpacks and back-gear.
   (https://www.nexusmods.com/skyrimspecialedition/mods/32444)
 - FSMP - Faster HDT-SMP
   (https://www.nexusmods.com/skyrimspecialedition/mods/57339)
-- MCM Helper (optional, for the in-game MCM menu)
-  (https://www.nexusmods.com/skyrimspecialedition/mods/53000)
+- Optional in-game menu (choose at most one in the FOMOD):
+  - SKSE Menu Framework (https://www.nexusmods.com/skyrimspecialedition/mods/120352)
+  - MCM Helper (https://www.nexusmods.com/skyrimspecialedition/mods/53000)
 
 ## Building from Source
 

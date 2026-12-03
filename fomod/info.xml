@@ -1,0 +1,6 @@
+<fomod>
+    <Name>No Hair Clipping Backpacks (FSMP)</Name>
+    <Author>hasaryo</Author>
+    <Version>1.0.0</Version>
+    <Description>Universal SKSE64 plugin for Skyrim SE 1.5.97, AE 1.6.1170, and AE 1.7.104 that prevents FSMP (Faster HDT-SMP) physics hair from clipping through equipped backpacks and back-gear.</Description>
+</fomod>

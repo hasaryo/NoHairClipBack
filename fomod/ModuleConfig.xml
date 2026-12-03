@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+    <moduleName>No Hair Clipping Backpacks (FSMP)</moduleName>
+    <requiredInstallFiles>
+        <file source="LICENSE" destination="LICENSE" priority="0" />
+        <file source="LICENSE.txt" destination="LICENSE.txt" priority="0" />
+        <file source="EXCEPTIONS.md" destination="EXCEPTIONS.md" priority="0" />
+        <file source="README.txt" destination="README.txt" priority="0" />
+        <file source="README.md" destination="README.md" priority="0" />
+    </requiredInstallFiles>
+    <installSteps order="Explicit">
+        <installStep name="Installation Options">
+            <optionalFileGroups order="Explicit">
+                <group name="Core Plugin" type="SelectAll">
+                    <plugins order="Explicit">
+                        <plugin name="No Hair Clipping Backpacks (FSMP) SKSE Plugin (Required)">
+                            <description>Installs the NoHairClipBack.dll SKSE plugin. Required for all configurations.</description>
+                            <files>
+                                <folder source="00 Core" destination="" priority="0" />
+                            </files>
+                            <typeDescriptor>
+                                <type name="Required" />
+                            </typeDescriptor>
+                        </plugin>
+                    </plugins>
+                </group>
+                <group name="Optional In-Game Menu" type="SelectExactlyOne">
+                    <plugins order="Explicit">
+                        <plugin name="None (INI Only — No ESP)">
+                            <description>Configures the mod via Data/SKSE/Plugins/NoHairClipBack.ini only, with no in-game menu and no ESP plugin.</description>
+                            <files>
+                                <folder source="01 Menu - None" destination="" priority="1" />
+                            </files>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="SKSE Menu Framework (No ESP)">
+                            <description>Adds an in-game ImGui settings menu under SKSE Menu Framework (Enable/Disable, Drape Over Backpack, Clearance Margin, Side Containment, Smoothing, Radius Scale, Max Push, Cloak/Cape slots, Strap Prune Y, plus Save &amp; Reset) with zero ESP plugins. Requires SKSE Menu Framework. Cannot be combined with MCM Helper.</description>
+                            <files>
+                                <folder source="02 Menu - SMF" destination="" priority="1" />
+                            </files>
+                            <typeDescriptor>
+                                <type name="Optional" />
+                            </typeDescriptor>
+                        </plugin>
+                        <plugin name="SkyUI / MCM Helper Menu (ESL-Flagged)">
+                            <description>Adds an in-game MCM under ESC -&gt; Mod Configuration -&gt; No Hair Clipping Backpacks (FSMP) using MCM Helper and an ESL-flagged NoHairClipBack.esp (does not count toward the 254 plugin limit). Requires SkyUI and MCM Helper. Cannot be combined with SKSE Menu Framework.</description>
+                            <files>
+                                <folder source="03 Menu - MCM" destination="" priority="1" />
+                            </files>
+                            <typeDescriptor>
+                                <dependencyType>
+                                    <defaultType name="Optional" />
+                                    <patterns>
+                                        <pattern>
+                                            <dependencies operator="And">
+                                                <fileDependency file="MCMHelper.esp" state="Active" />
+                                            </dependencies>
+                                            <type name="Recommended" />
+                                        </pattern>
+                                    </patterns>
+                                </dependencyType>
+                            </typeDescriptor>
+                        </plugin>
+                    </plugins>
+                </group>
+            </optionalFileGroups>
+        </installStep>
+    </installSteps>
+</config>

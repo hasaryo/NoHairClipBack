@@ -13,6 +13,8 @@ namespace NoHairClipBack::Settings
 {
 	void Load();
 	bool ReloadFromMCM();
+	bool Save();
+	void ResetToDefaults() noexcept;
 
 	[[nodiscard]] bool IsEnabled() noexcept;
 	void               SetEnabled(bool a_enabled) noexcept;
@@ -23,8 +25,12 @@ namespace NoHairClipBack::Settings
 	[[nodiscard]] bool IsFollowersOnly() noexcept;
 	void               SetFollowersOnly(bool a_followersOnly) noexcept;
 
+	[[nodiscard]] bool IsEnableSMFMenu() noexcept;
+	void               SetEnableSMFMenu(bool a_enabled) noexcept;
+
 	[[nodiscard]] float GetMaxNPCDistance() noexcept;
 	[[nodiscard]] bool  IsDebugLogging() noexcept;
+	void                SetDebugLogging(bool a_enabled) noexcept;
 
 	[[nodiscard]] float GetPruneMinX() noexcept;
 	[[nodiscard]] float GetPruneMaxX() noexcept;
@@ -33,15 +39,23 @@ namespace NoHairClipBack::Settings
 	[[nodiscard]] float GetPruneMinZ() noexcept;
 	[[nodiscard]] float GetPruneMaxZ() noexcept;
 	[[nodiscard]] float GetBackpackMaxY() noexcept;
+	void                SetBackpackMaxY(float a_value) noexcept;
 	[[nodiscard]] bool  IsIncludeAmuletSlot() noexcept;
 	[[nodiscard]] bool  IsIncludeCloakSlots() noexcept;
+	void                SetIncludeCloakSlots(bool a_enabled) noexcept;
 
 	[[nodiscard]] bool         IsDrapeOverBackpack() noexcept;
+	void                       SetDrapeOverBackpack(bool a_enabled) noexcept;
 	[[nodiscard]] float        GetCollisionMargin() noexcept;
+	void                       SetCollisionMargin(float a_value) noexcept;
 	[[nodiscard]] float        GetSideContainment() noexcept;
+	void                       SetSideContainment(float a_value) noexcept;
 	[[nodiscard]] float        GetRadiusScale() noexcept;
+	void                       SetRadiusScale(float a_value) noexcept;
 	[[nodiscard]] float        GetReleaseSmoothMs() noexcept;
+	void                       SetReleaseSmoothMs(float a_value) noexcept;
 	[[nodiscard]] float        GetMaxPushDistance() noexcept;
+	void                       SetMaxPushDistance(float a_value) noexcept;
 	[[nodiscard]] std::int32_t GetTargetHullTrisPerBone() noexcept;
 	[[nodiscard]] float        GetContactFrictionStrength() noexcept;
 	[[nodiscard]] float        GetContactFrictionRadius() noexcept;
